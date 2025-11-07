@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MAA Eye Hospital</title>
+  <meta name="description" content="Maa Eye Hospital — Compassionate, modern eye care. Book appointments, meet our doctors, and find our services." />
+  <!-- Tailwind CSS CDN (for quick hosting; replace with built CSS for production) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Feather icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <style>
+    /* Global & theme */
+    :root{
+      --teal-600: #0f766e;
+      --teal-700: #115e59;
+      --teal-50: #ecfdf6;
+      --glass: rgba(255,255,255,0.65);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: linear-gradient(180deg,#f8fdfb 0%, #f1fbfa 100%); }
+
+    /* Hero background (kept image) */
+    .hero-bg {
+      background-image:
+        linear-gradient(110deg, rgba(6,40,61,0.55), rgba(2,6,23,0.38)),
+        url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1770&auto=format&fit=crop&ixlib=rb-4.0.3&s=8f7d3c09c0b7b2a8d7f6c7c3f7e8d9d0');
+      background-size: cover;
+      background-position: center;
+      color: white;
+    }
+
+    /* Smooth fades & micro animations */
+    @keyframes fadeUp { 0% { opacity:0; transform: translateY(12px);} 100% { opacity:1; transform: translateY(0);} }
+    .fade-up { opacity:0; transform: translateY(12px); animation: fadeUp .64s ease-out forwards; }
+    .stagger-delay-1 { animation-delay: 0.06s }
+    .stagger-delay-2 { animation-delay: 0.12s }
+    .stagger-delay-3 { animation-delay: 0.18s }
+
+    /* Glass cards */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15,118,110,0.06);
+    }
+
+    /* Header */
+    header { transition: all .32s ease; }
+    header.scrolled { background: rgba(255,255,255,0.95); box-shadow: 0 8px 28px rgba(2,6,23,0.08); backdrop-filter: blur(6px); }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(180deg, var(--teal-600), var(--teal-700));
+      color: white;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .btn-primary:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15,118,110,0.14); }
+
+    /* Cards */
+    .card-hover { transition: transform .26s cubic-bezier(.2,.9,.2,1), box-shadow .26s ease; }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 18px 40px rgba(15,118,110,0.06); }
+
+    /* Sidebar (slide-in) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -110%;
+      width: 86%;
+      max-width: 380px;
+      height: 100%;
+      background: linear-gradient(160deg,#e6fffb,#ffffff);
+      box-shadow: -12px 0 40px rgba(2,6,23,0.12);
+      transition: right .36s cubic-bezier(.2,.9,.2,1);
+      z-index: 60;
+      padding: 2.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(15,118,110,0.06);
+    }
+    .sidebar.active { right: 0; }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3,15,12,0.42);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .28s ease;
+      z-index: 55;
+    }
+    .overlay.active { opacity: 1; visibility: visible; }
+
+    /* Back to top button */
+    #backToTop {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 52px; height: 52px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg,#0f766e,#084d47);
+      display: grid; place-items: center;
+      color: white;
+      box-shadow: 0 12px 30px rgba(16,24,40,0.18);
+      transform: translateY(8px); opacity: 0; visibility: hidden;
+      transition: all .28s ease;
+      z-index: 70;
+      cursor: pointer;
+    }
+    #backToTop.show { transform: translateY(0); opacity: 1; visibility: visible; }
+    #backToTop:hover { transform: translateY(-6px); }
+
+    /* Tiny helpers & accessibility */
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .soft-border { border: 1px solid rgba(15,118,110,0.06); }
+    .accent-underline { display:inline-block; position:relative; }
+    .accent-underline:after { content: ""; position:absolute; left:0; bottom:0; height:3px; width:100%; background: linear-gradient(90deg,#34d399,#059669); border-radius:3px; opacity:0.18; transform: translateY(6px); }
+
+    /* Gallery hover */
+    .gallery-item { transition: transform .32s ease, box-shadow .32s ease; will-change: transform; }
+    .gallery-item:hover { transform: scale(1.04); box-shadow: 0 14px 30px rgba(2,6,23,0.08); }
+
+    /* Responsive tweaks */
+    @media(min-width: 768px){
+      .sidebar { width: 420px; max-width: 420px; right: -110%; }
+    }
+  </style>
+</head>
+<body class="antialiased text-gray-800">
+
+  <!-- Header / Nav -->
+  <header class="bg-white/80 sticky top-0 z-40 transition">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="#home" class="flex items-center gap-3">
+            <img src="https://uploads.onecompiler.io/4439kd7ng/4439k8uur/Stylized%20Eye%20Logo%20for%20AA.png" alt="MAA Eye Hospital logo" class="w-10 h-10 rounded-full object-cover shadow-sm"/>
+            <div>
+              <h1 class="text-lg font-semibold leading-tight">Maa Eye Hospital</h1>
+              <p class="text-xs text-gray-500">Your Vision, Our Mission</p>
+            </div>
+          </a>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-4">
+          <a href="#services" class="px-3 py-2 hover:text-teal-700 transition">Services</a>
+          <a href="#doctors" class="px-3 py-2 hover:text-teal-700 transition">Doctors</a>
+          <a href="#diagnostics" class="px-3 py-2 hover:text-teal-700 transition">Diagnostics</a>
+          <a href="#gallery" class="px-3 py-2 hover:text-teal-700 transition">Gallery</a>
+          <a href="#contact" class="px-3 py-2 hover:text-teal-700 transition">Contact</a>
+          <a href="#appointment" class="ml-3 inline-block btn-primary px-4 py-2 rounded-lg shadow">Book Appointment</a>
+        </nav>
+
+        <div class="md:hidden">
+          <button id="menuBtn" aria-label="Open menu" class="p-2 rounded bg-white shadow-sm hover:scale-105 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar + overlay -->
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+  <aside id="sidebar" class="sidebar" aria-hidden="true">
+    <button id="closeSidebar" class="self-end p-2 rounded-full bg-white shadow-sm hover:scale-105 transition" aria-label="Close menu"> 
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <nav class="mt-8 space-y-5">
+      <a href="#home" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6"/></svg> Home
+      </a>
+      <a href="#services" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 00-1 1v1H6v2h2v1a1 1 0 001 1h2a1 1 0 001-1V6h2V4h-2V3a1 1 0 00-1-1H9z"/></svg> Services
+      </a>
+      <a href="#doctors" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">Doctors</a>
+      <a href="#diagnostics" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">Diagnostics</a>
+      <a href="#gallery" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">Gallery</a>
+      <a href="#contact" class="flex items-center gap-3 text-lg font-semibold text-gray-800 hover:text-teal-700">Contact</a>
+
+      <div class="mt-6">
+        <a href="#appointment" class="block mt-4 px-3 py-3 bg-gradient-to-br from-teal-600 to-teal-700 text-white rounded-lg text-center font-semibold shadow">Book Appointment</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Back to top -->
+  <button id="backToTop" aria-label="Back to top" title="Back to top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- Main content: kept EXACTLY as your original content -->
+  <main id="home" class="overflow-hidden">
+    <!-- Hero -->
+    <section class="hero-bg text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <h2 class="text-4xl md:text-5xl font-extrabold leading-tight fade-up stagger-delay-1">Maa Eye Hospital</h2>
+            <p class="mt-4 text-lg text-gray-200 max-w-xl fade-up stagger-delay-2">Your Vision, Our Mission. We offer compassionate, modern eye care using advanced diagnostic tools and experienced specialists.</p>
+            <div class="mt-6 flex flex-wrap gap-3 fade-up stagger-delay-3">
+              <a href="#appointment" class="inline-block glass text-teal-800 font-semibold px-5 py-3 rounded-lg shadow-sm border border-teal-100">Book Appointment</a>
+              <a href="#contact" class="inline-block border border-white/30 px-5 py-3 rounded-lg">Contact Us</a>
+            </div>
+
+            <div class="mt-8 grid grid-cols-3 gap-3 text-sm text-gray-200">
+              <div class="bg-white/10 p-3 rounded glass soft-border">
+                <div class="font-bold text-xl">new</div>
+                <div>Years of service</div>
+              </div>
+              <div class="bg-white/10 p-3 rounded glass soft-border">
+                <div class="font-bold text-xl">5+</div>
+                <div>Specialists</div>
+              </div>
+              <div class="bg-white/10 p-3 rounded glass soft-border">
+                <div class="font-bold text-xl">24/7</div>
+                <div>Emergency Care</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <div class="glass rounded-xl p-6 shadow-lg fade-up">
+              <h3 class="text-lg font-semibold">Quick Appointment</h3>
+              <p class="text-sm text-gray-700 mt-1">Fill and we'll contact you to confirm.</p>
+              <form id="quickForm" class="mt-4 space-y-3">
+                <div>
+                  <label class="sr-only">Full name</label>
+                  <input required name="name" id="qname" type="text" placeholder="Full name" class="w-full p-3 rounded border" />
+                </div>
+                <div>
+                  <label class="sr-only">Phone</label>
+                  <input required name="phone" id="qphone" type="tel" placeholder="Phone (eg. +8801...)" class="w-full p-3 rounded border" />
+                </div>
+                <div>
+                  <label class="sr-only">Preferred Date</label>
+                  <input name="date" id="qdate" type="date" class="w-full p-3 rounded border" />
+                </div>
+                <div>
+                  <label class="sr-only">Department</label>
+                  <select name="dept" id="qdept" class="w-full p-3 rounded border">
+                    <option value="">Select department</option>
+                    <option>Cataract</option>
+                    <option>Glaucoma</option>
+                    <option>Refractive/LASIK</option>
+                    <option>Pediatrics</option>
+                    <option>General Consultation</option>
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex-1 btn-primary p-3 rounded">Request Call</button>
+                  <button type="button" id="callBtn" class="flex-1 border p-3 rounded">Call: +8801407200800</button>
+                </div>
+                <p id="qmsg" class="text-sm text-green-700 hidden">Request saved — we'll contact you soon.</p>
+              </form>
+              <p class="text-xs text-gray-600 mt-3">Note: This form stores submissions locally. For live website, connect with a backend or use services like Formspree, Netlify Forms, or an email endpoint.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 fade-up">
+      <div class="text-center">
+        <h3 class="text-3xl font-bold">Our Services</h3>
+        <p class="text-gray-600 mt-2">Comprehensive eye care for all ages.</p>
+      </div>
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 bg-white rounded-lg shadow card-hover">
+          <h4 class="font-semibold">Comprehensive Eye Exam</h4>
+          <p class="text-sm text-gray-600 mt-2">Complete checkup for vision, pressure, retina and refractive errors.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow card-hover">
+          <h4 class="font-semibold">Cataract Surgery</h4>
+          <p class="text-sm text-gray-600 mt-2">Phacoemulsification with modern intraocular lens options.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow card-hover">
+          <h4 class="font-semibold">Glaucoma Care</h4>
+          <p class="text-sm text-gray-600 mt-2">Diagnosis and medical/surgical management of glaucoma.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow card-hover">
+          <h4 class="font-semibold">Pediatric Ophthalmology</h4>
+          <p class="text-sm text-gray-600 mt-2">Eye care tailored for children, from exams to treatment.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow card-hover">
+          <h4 class="font-semibold">Diabetic Eye Care & Retina</h4>
+          <p class="text-sm text-gray-600 mt-2">Screening and management for diabetic retinopathy and retinal disorders.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctors -->
+    <section id="doctors" class="bg-gray-100 py-14 fade-up">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+          <h3 class="text-3xl font-bold">Our Doctors</h3>
+          <p class="text-gray-600 mt-2">Experienced, compassionate specialists.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Doctor Card 1 -->
+          <div class="bg-white rounded-lg p-6 shadow card-hover">
+            <h4 class="text-xl text-center mt-4 font-semibold">Dr. Eva Saha </h4>
+            <p class="text-center text-sm text-gray-600">MBBS (Dhaka), M.S (Eye) — Eye Specialist & Surgeon </p>
+            <p class="text-sm text-gray-600 mt-3">Over 10 years of experience in advanced cataract surgery and glaucoma care.</p>
+          </div>
+
+          <!-- Doctor Card 2 -->
+          <div class="bg-white rounded-lg p-6 shadow card-hover">
+            <h4 class="text-xl text-center mt-4 font-semibold">upcoming...</h4>
+            <p class="text-center text-sm text-gray-600">upcoming,,,</p>
+            <p class="text-sm text-gray-600 mt-3">upcoming...</p>
+          </div>
+
+          <!-- Doctor Card 3 -->
+          <div class="bg-white rounded-lg p-6 shadow card-hover">
+            <h4 class="text-xl text-center mt-4 font-semibold">upcoming...</h4>
+            <p class="text-center text-sm text-gray-600">upcoming...</p>
+            <p class="text-sm text-gray-600 mt-3">upcoming...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnostics & Technology -->
+    <section id="diagnostics" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h3 class="text-3xl font-bold">Diagnostics & Technology</h3>
+          <p class="text-gray-600 mt-3">We use modern, non-invasive diagnostic equipment for precise and painless testing.</p>
+          <ul class="mt-4 space-y-2 text-gray-700">
+            <li>• Optical Coherence Tomography (OCT)</li>
+            <li>• Fundus Camera / Retinal Imaging</li>
+            <li>• Auto Refractometer & Phoropter</li>
+            <li>• Non-contact Tonometer (IOP measurement)</li>
+            <li>• Visual Field Analyzer</li>
+            <li>• Phaco Machine </li>
+          </ul>
+        </div>
+        <div>
+          <!-- Intentionally left blank (keeps original structure) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="bg-gray-50 py-14 fade-up">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+          <h3 class="text-3xl font-bold">Gallery</h3>
+          <p class="text-gray-600 mt-2">Preview of our facility and patient care (sample photos).</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <img src="https://uploads.onecompiler.io/4439kd7ng/443kdp2xz/WhatsApp%20Image%202025-11-03%20at%2011.45.47%20PM.jpeg" alt="clinic interior" class="rounded-lg object-cover h-40 w-full gallery-item" />
+          <img src="https://uploads.onecompiler.io/4439kd7ng/443kdp2xz/571321084_1922603878368930_2528403915579336666_n.jpg" alt="doctor with patient" class="rounded-lg object-cover h-40 w-full gallery-item" />
+          <img src="https://uploads.onecompiler.io/4439kd7ng/443bt7b7w/modern-optometrist-dopter-diopter-electronic-device-optic-sensors-95311325.webp" alt="equipment" class="rounded-lg object-cover h-40 w-full gallery-item" />
+          <img src="https://uploads.onecompiler.io/4439kd7ng/443kdp2xz/WhatsApp%20Image%202025-11-03%20at%2011.45.47%20PM%20(2).jpeg" alt="patient care" class="rounded-lg object-cover h-40 w-full gallery-item" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Map -->
+    <section id="contact" class="bg-white py-14 fade-up">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div>
+          <h3 class="text-3xl font-bold">Contact & Location</h3>
+          <p class="text-gray-600 mt-2">Reach out for appointments, emergency care, or inquiries.</p>
+          <ul class="mt-4 text-gray-700 space-y-2">
+            <li><strong>Address:</strong> 194/3 B.B Road, Sugandha+ and Dhaka Bank's Street, near to City Life Hospital, 3rd Floor of Akota Sign, Narayanganj, Bangladesh </li>
+            <li><strong>Phone:</strong> +8801407200800 / +8801407200900</li>
+            <li><strong>Email:</strong> <a href="mailto:maaeyehospital2025@gmail.com" class="underline">maaeyehospital2025@gmail.com</a></li>
+            <li><strong>Open Hours:</strong> Sat–Thu: 9:00 AM – 9:00 PM; Fri: 9:00 AM – 3:00 PM</li>
+          </ul>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="tel:+8801407200800" class="inline-block btn-primary px-4 py-2 rounded">Call Now (1) </a>
+            <a href="tel:+8801407200900" class="inline-block btn-primary px-4 py-2 rounded">Call Now (2) </a>
+            <a href="mailto:maaeyehospital2025@gmail.com" class="inline-block ml-3 border px-4 py-2 rounded">Email Us</a>
+          </div>
+        </div>
+        <div>
+          <div class="w-full rounded shadow overflow-hidden">
+            <iframe title="MAA Eye Hospital map" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.902223232924!2d90.39158361498106!3d23.750903594617335!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b85b0b6c5f3b%3A0x9c46df3e1a2f0a6!2sDhaka%2C%20Bangladesh!5e0!3m2!1sen!2sus!4v1600000000000!5m2!1sen!2sus" width="100%" height="320" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Appointment / Full form -->
+    <section id="appointment" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 fade-up">
+      <div class="bg-white p-8 rounded-lg shadow">
+        <h3 class="text-2xl font-bold">Book an Appointment</h3>
+        <p class="text-gray-600 mt-2">Provide details and we'll confirm by phone.</p>
+        <form id="apptForm" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input required name="name" id="name" placeholder="Full name" class="p-3 rounded border" />
+          <input required name="phone" id="phone" placeholder="Phone (eg. +8801...)" class="p-3 rounded border" />
+          <input name="email" id="email" placeholder="Email (optional)" class="p-3 rounded border" />
+          <select id="service" class="p-3 rounded border">
+            <option value="">Select Service</option>
+            <option>Cataract</option>
+            <option>Glaucoma</option>
+            <option>LASIK</option>
+            <option>Pediatrics</option>
+            <option>General Consultation</option>
+          </select>
+          <input name="date" id="date" type="date" class="p-3 rounded border" />
+          <input name="time" id="time" type="time" class="p-3 rounded border" />
+          <textarea name="notes" id="notes" placeholder="Additional notes" class="p-3 rounded border md:col-span-2"></textarea>
+          <div class="md:col-span-2 flex gap-3 items-center">
+            <button type="submit" class="btn-primary px-4 py-2 rounded">Submit Appointment</button>
+            <button type="button" id="savePdf" class="border px-4 py-2 rounded">Save as PDF</button>
+            <p id="apptMsg" class="text-sm text-green-700 hidden self-center">Appointment request saved locally.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-teal-800 text-white py-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <h4 class="font-bold">Maa Eye Hospital</h4>
+          <p class="text-sm mt-2">Committed to excellent eye care and patient safety.</p>
+        </div>
+        <div>
+          <h5 class="font-semibold">Quick Links</h5>
+          <ul class="mt-2 text-sm space-y-1">
+            <li><a href="#services" class="hover:underline">Services</a></li>
+            <li><a href="#doctors" class="hover:underline">Doctors</a></li>
+            <li><a href="#appointment" class="hover:underline">Book Appointment</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5 class="font-semibold">Contact</h5>
+          <p class="text-sm mt-2">Phone: +8801407200800/+8801407200900</p>
+          <p class="text-sm">Email: <a href="mailto:maaeyehospital2025@gmail.com" class="underline">maaeyehospital2025@gmail.com</a></p>
+        </div>
+      </div>
+      <div class="text-center text-sm mt-6">&copy; <span id="year"></span> Maa Eye Hospital — All rights reserved.</div>
+    </footer>
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    // Feather icons init
+    if (window.feather) { try { feather.replace(); } catch(e){} }
+
+    // Sidebar toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const closeSidebar = document.getElementById('closeSidebar');
+    menuBtn?.addEventListener('click', () => {
+      sidebar.classList.add('active');
+      overlay.classList.add('active');
+      sidebar.setAttribute('aria-hidden', 'false');
+      overlay.setAttribute('aria-hidden', 'false');
+      // prevent body scroll
+      document.body.style.overflow = 'hidden';
+    });
+    closeSidebar?.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      sidebar.setAttribute('aria-hidden', 'true');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    });
+    overlay?.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      sidebar.setAttribute('aria-hidden', 'true');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    });
+    document.querySelectorAll('#sidebar a').forEach(a => {
+      a.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+        sidebar.setAttribute('aria-hidden', 'true');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      });
+    });
+
+    // Header scroll effect
+    const header = document.querySelector('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 12);
+    });
+
+    // Fade-up observer for elements with .fade-up
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0)';
+          // Remove class so it doesn't re-run repeatedly
+          entry.target.classList.remove('fade-up');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    fadeEls.forEach(el => fadeObserver.observe(el));
+
+    // Smooth scroll fallback for anchors
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener("click", function (e) {
+        const href = this.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Quick form handling (stores to localStorage)
+    const quickForm = document.getElementById('quickForm');
+    const qmsg = document.getElementById('qmsg');
+    quickForm?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('qname').value,
+        phone: document.getElementById('qphone').value,
+        date: document.getElementById('qdate').value,
+        dept: document.getElementById('qdept').value,
+        time: new Date().toISOString()
+      };
+      const store = JSON.parse(localStorage.getItem('maa_quick_requests') || '[]');
+      store.push(data);
+      localStorage.setItem('maa_quick_requests', JSON.stringify(store));
+      qmsg.classList.remove('hidden');
+      quickForm.reset();
+      setTimeout(()=> qmsg.classList.add('hidden'), 5000);
+    });
+
+    // Call button
+    document.getElementById('callBtn')?.addEventListener('click', ()=>{
+      window.location.href = 'tel:+8801407200800';
+    });
+
+    // Appointment form handling
+    const apptForm = document.getElementById('apptForm');
+    const apptMsg = document.getElementById('apptMsg');
+    apptForm?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const appt = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        service: document.getElementById('service').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        notes: document.getElementById('notes').value,
+        createdAt: new Date().toISOString()
+      };
+      const appts = JSON.parse(localStorage.getItem('maa_appts') || '[]');
+      appts.push(appt);
+      localStorage.setItem('maa_appts', JSON.stringify(appts));
+      apptMsg.classList.remove('hidden');
+      apptForm.reset();
+      setTimeout(()=> apptMsg.classList.add('hidden'), 6000);
+    });
+
+    // Save appointment as PDF (client-side simple print)
+    document.getElementById('savePdf')?.addEventListener('click', ()=>{
+      window.print();
+    });
+
+    // Footer year
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+    // Back to Top button
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 380) backToTop.classList.add('show');
+      else backToTop.classList.remove('show');
+    });
+    backToTop?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
